@@ -1,0 +1,66 @@
+name: transit_tracker_sensor
+description: >
+  Edge sensor app for the Crowdsourced Transit Tracker.
+  Scans for BLE bus beacons, checks RSSI, and periodically POSTs
+  GPS coordinates to the FastAPI backend.
+  Includes an accessibility TTS module for visually impaired commuters.
+
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ── BLE scanning ─────────────────────────────────────────────────────────
+  # Cross-platform BLE central (scanner) library.
+  # Android: uses BluetoothLeScanner API
+  # iOS:     uses CoreBluetooth CBCentralManager
+  flutter_blue_plus: ^1.32.0
+
+  # ── GPS location ─────────────────────────────────────────────────────────
+  # Provides getCurrentPosition, getPositionStream, and background tracking.
+  geolocator: ^13.0.0
+
+  # ── Runtime permissions ───────────────────────────────────────────────────
+  # Unified permission request flow for BT, location, notifications.
+  permission_handler: ^11.3.1
+
+  # ── HTTP client ───────────────────────────────────────────────────────────
+  # Standard library for JSON POST to the FastAPI backend.
+  http: ^1.2.1
+
+  # ── Background service ────────────────────────────────────────────────────
+  # Keeps BLE scanning and periodic HTTP POSTs running when app is minimised.
+  # Android: runs as a foreground service with a persistent notification.
+  # iOS:     uses BGTaskScheduler + CoreBluetooth background mode.
+  flutter_background_service: ^5.0.5
+
+  # ── Foreground notification (Android) ────────────────────────────────────
+  # Required to display the persistent "Tracking active" notification that
+  # keeps the foreground service alive on Android 8+.
+  flutter_local_notifications: ^17.2.2
+
+  # ── State persistence ─────────────────────────────────────────────────────
+  # Stores user_id across app restarts without a full database.
+  shared_preferences: ^2.3.2
+
+  # ── Accessibility TTS ─────────────────────────────────────────────────────
+  # Cross-platform Text-to-Speech. Wraps AVSpeechSynthesizer (iOS) and
+  # Android TextToSpeech. Respects system language and accessibility volume.
+  flutter_tts: ^4.2.2
+
+  # ── Utilities ─────────────────────────────────────────────────────────────
+  intl: ^0.19.0
+  uuid: ^4.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

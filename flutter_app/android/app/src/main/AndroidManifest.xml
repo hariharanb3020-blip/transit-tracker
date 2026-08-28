@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    AndroidManifest.xml
+    ====================
+    All permissions required for background BLE scanning + location tracking.
+
+    Android permission model summary:
+    ─────────────────────────────────
+    Android 6–11  : BLUETOOTH + ACCESS_FINE_LOCATION (runtime)
+                    ACCESS_BACKGROUND_LOCATION (runtime, Android 10+)
+    Android 12+   : BLUETOOTH_SCAN + BLUETOOTH_CONNECT (runtime)
+                    ACCESS_FINE_LOCATION (runtime)
+                    ACCESS_BACKGROUND_LOCATION (runtime, separate dialog)
+    Android 13+   : POST_NOTIFICATIONS (runtime, for foreground service notification)
+    Android 14+   : FOREGROUND_SERVICE_LOCATION, FOREGROUND_SERVICE_CONNECTED_DEVICE
+                    foregroundServiceType in <service> MUST match what you declare here.
+
+    IMPORTANT: Runtime permission requests are handled in HomeScreen via
+    permission_handler. The manifest entries below are the *declarations* —
+    both are required.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         BLUETOOTH PERMISSIONS
+         ═════════════════════════════════════════════════════════════════════ -->
+
+    <!-- Android ≤ 11 (API 30): Classic BT permission (no runtime request needed) -->
+    <uses-permission android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+
+    <!-- Android 12+ (API 31+): Granular BT permissions (require runtime request) -->
+    <!-- BLUETOOTH_SCAN: allows scanning for nearby BLE devices -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <!-- BLUETOOTH_CONNECT: required to read device name/address -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Declare that this app uses BLE as a *required* hardware feature -->
+    <uses-feature android:name="android.hardware.bluetooth_le"
+        android:required="true" />
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         LOCATION PERMISSIONS
+         BLE scanning on Android <12 requires location permission (OS rule).
+         On Android 12+, BLUETOOTH_SCAN with neverForLocation removes this
+         requirement for BLE-only — but we still need GPS for the POST payload.
+         ═════════════════════════════════════════════════════════════════════ -->
+
+    <!-- Foreground (precise) location — required for GPS fixes -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Background location — required to keep scanning/uploading when app is
+         not in the foreground. Android 10+ shows a separate "Allow all the time"
+         dialog. You MUST explain the need before requesting this permission. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         FOREGROUND SERVICE PERMISSIONS
+         Android 8+ requires a foreground service to survive in background.
+         Android 14+ requires specific type declarations.
+         ═════════════════════════════════════════════════════════════════════ -->
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14+ (API 34+): location-type foreground service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Android 14+ (API 34+): connected-device (BLE) type foreground service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+
+    <!-- Android 13+ (API 33+): permission to show the foreground notification -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Wake lock: prevents CPU from sleeping during background uploads -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Internet: for HTTP POST to FastAPI backend -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Boot receiver: re-start service after device reboot (optional) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         APPLICATION
+         ═════════════════════════════════════════════════════════════════════ -->
+    <application
+        android:label="Transit Tracker"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true">
+
+        <!-- Main Flutter activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ── flutter_background_service ──────────────────────────────────
+             The foregroundServiceType MUST include every type you use.
+             "location" covers GPS; "connectedDevice" covers BLE scanning.
+             This must exactly match the foregroundServiceTypes list in
+             transit_tracker_service.dart (AndroidConfiguration).
+             ─────────────────────────────────────────────────────────────── -->
+        <service
+            android:name="id.flutter.flutter_background_service.BackgroundService"
+            android:foregroundServiceType="location|connectedDevice"
+            android:exported="false" />
+
+        <!-- Optional: restart service after device reboot -->
+        <receiver
+            android:name="id.flutter.flutter_background_service.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Flutter embedding meta-data -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+</manifest>

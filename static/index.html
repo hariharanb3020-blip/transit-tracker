@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transit Tracker Dashboard</title>
+    <meta name="description" content="Live dashboard for the crowdsourced transit tracker">
+    
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <main class="dashboard-container">
+        <header class="glass-panel">
+            <div class="header-content">
+                <div>
+                    <h1>Live Transit Tracker</h1>
+                    <p class="subtitle">Real-time crowdsourced passenger capacity and locations</p>
+                </div>
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span class="status-text">System Live</span>
+                </div>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat-box">
+                    <span class="stat-label">Active Buses</span>
+                    <span class="stat-value" id="stat-active-buses">--</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Total Pings</span>
+                    <span class="stat-value" id="stat-total-pings">--</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Next Refresh</span>
+                    <span class="stat-value" id="stat-refresh">--</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="bus-grid" id="bus-grid">
+            <!-- Bus cards will be injected here via JavaScript -->
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Connecting to backend...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Template for a bus card -->
+    <template id="bus-card-template">
+        <article class="bus-card glass-panel">
+            <div class="card-header">
+                <h2 class="bus-route">Bus <span class="route-number"></span></h2>
+                <div class="quality-badge">
+                    <svg class="signal-icon" viewBox="0 0 24 24" width="16" height="16">
+                        <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                        <path fill="currentColor" d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
+                    </svg>
+                    <span class="quality-text"></span>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div class="detail-row">
+                    <span class="detail-label">Status</span>
+                    <span class="capacity-badge"></span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Passengers</span>
+                    <span class="detail-value passenger-count"></span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Location</span>
+                    <span class="detail-value location-coords"></span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Last Ping</span>
+                    <span class="detail-value last-ping"></span>
+                </div>
+            </div>
+            <div class="uuid-footer"></div>
+        </article>
+    </template>
+
+    <script src="app.js"></script>
+</body>
+</html>

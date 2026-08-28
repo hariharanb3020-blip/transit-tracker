@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+    "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    Info.plist
+    ==========
+    iOS permission strings and background mode declarations for the
+    Transit Tracker sensor app.
+
+    iOS Privacy Permission Pattern:
+    ────────────────────────────────
+    Each hardware/data capability requires:
+    1. A Usage Description key (human-readable explanation shown in system alert)
+    2. A corresponding Capabilities entry in Xcode (for background modes)
+
+    IMPORTANT: Apple's App Store review will REJECT apps with vague descriptions.
+    The strings below are written to be review-compliant.
+
+    iOS background execution model:
+    ────────────────────────────────
+    iOS uses BGTaskScheduler for background work. Background modes declared in
+    UIBackgroundModes tell the OS which resources to keep alive when suspended.
+    - "bluetooth-central"  → keeps CoreBluetooth CBCentralManager scanning
+    - "location"           → keeps significant-change location updates running
+    - "fetch"             → allows periodic background app refresh
+    - "processing"        → allows BGProcessingTask for longer background work
+-->
+<plist version="1.0">
+<dict>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         BLUETOOTH PERMISSIONS
+         iOS 13+: NSBluetoothAlwaysUsageDescription is required.
+         NSBluetoothPeripheralUsageDescription is for older iOS versions.
+         ═════════════════════════════════════════════════════════════════════ -->
+
+    <!-- Shown when the app first requests Bluetooth access (iOS 13+) -->
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Transit Tracker uses Bluetooth to detect nearby bus beacons.
+This lets the app automatically record when you board a bus and estimate
+real-time passenger counts for your transit network, even when the app
+is running in the background.</string>
+
+    <!-- Legacy key for iOS 12 and earlier -->
+    <key>NSBluetoothPeripheralUsageDescription</key>
+    <string>Transit Tracker uses Bluetooth to detect nearby bus beacons
+and track your transit journey.</string>
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         LOCATION PERMISSIONS
+         Three separate keys are required for the full location permission flow.
+         ═════════════════════════════════════════════════════════════════════ -->
+
+    <!-- Shown for "When In Use" permission (foreground location) -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Transit Tracker uses your location to tag GPS coordinates
+when you are near a bus beacon. This data is sent to the transit authority
+to improve real-time bus location accuracy on the public transit map.</string>
+
+    <!-- Shown for the "Always" / background location upgrade dialog.
+         Apple requires this to explain why background access is needed. -->
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Transit Tracker needs background location access to continue
+recording your GPS position after you board a bus and the app moves to
+the background. Without this, tracking stops as soon as you switch apps.
+Your location is only uploaded while a bus beacon is detected nearby.</string>
+
+    <!-- Legacy key — still required for the "Always allow" flow on iOS 10–13 -->
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>Transit Tracker uses background location to track your journey
+and send periodic GPS pings to the transit tracker backend while you are
+aboard a bus, even when the app is not in the foreground.</string>
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         MOTION (optional)
+         Allows detecting whether the user is on a moving vehicle,
+         which can be used as an additional signal to start/stop BLE scanning.
+         ═════════════════════════════════════════════════════════════════════ -->
+    <key>NSMotionUsageDescription</key>
+    <string>Transit Tracker may use motion data to detect when you are
+on a moving vehicle and start Bluetooth scanning automatically.</string>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         SPEECH / MICROPHONE (flutter_tts audio session)
+         flutter_tts uses AVSpeechSynthesizer which requires the audio session
+         to be configured. On iOS 17+, any app configuring an audio session
+         must declare microphone usage even if it's not recording.
+         ═════════════════════════════════════════════════════════════════════ -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Transit Tracker configures the audio session to play Text-to-Speech
+bus arrival announcements through your headphones or speaker, including
+while other audio is playing. No microphone recording is performed.</string>
+
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Transit Tracker uses speech synthesis (not speech recognition) to
+announce bus arrivals aloud for visually impaired commuters. This key is
+required by the iOS audio session framework used by the TTS engine.</string>
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         BACKGROUND MODES
+         Declares which background capabilities this app uses.
+         These must also be enabled in Xcode → Signing & Capabilities
+         → Background Modes.
+         ═════════════════════════════════════════════════════════════════════ -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <!-- Keeps CBCentralManager scanning for BLE beacons when backgrounded -->
+        <string>bluetooth-central</string>
+
+        <!-- Allows location updates to continue in the background -->
+        <string>location</string>
+
+        <!-- Allows the OS to wake the app periodically for background refresh -->
+        <string>fetch</string>
+
+        <!-- Allows longer-running background tasks via BGProcessingTask -->
+        <string>processing</string>
+    </array>
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         FLUTTER / APP METADATA
+         ═════════════════════════════════════════════════════════════════════ -->
+
+    <key>CFBundleDevelopmentRegion</key>
+    <string>$(DEVELOPMENT_LANGUAGE)</string>
+
+    <key>CFBundleDisplayName</key>
+    <string>Transit Tracker</string>
+
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+
+    <key>CFBundleName</key>
+    <string>transit_tracker_sensor</string>
+
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+
+    <key>CFBundleShortVersionString</key>
+    <string>$(FLUTTER_BUILD_NAME)</string>
+
+    <key>CFBundleSignature</key>
+    <string>????</string>
+
+    <key>CFBundleVersion</key>
+    <string>$(FLUTTER_BUILD_NUMBER)</string>
+
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+
+    <!-- Disable ATS for local development (allows HTTP to 10.0.x.x, 192.168.x.x).
+         REMOVE this block and use HTTPS in production. -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+        <!-- Remove the line below and add your domain exception in production -->
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
+
+    <key>UILaunchStoryboardName</key>
+    <string>LaunchScreen</string>
+
+    <key>UIMainStoryboardFile</key>
+    <string>Main</string>
+
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+
+    <key>UIViewControllerBasedStatusBarAppearance</key>
+    <false/>
+
+    <!-- Required by Flutter for Metal rendering on iOS 16+ -->
+    <key>CADisableMinimumFrameDurationOnPhone</key>
+    <true/>
+
+    <!-- Flutter engine -->
+    <key>io.flutter.embedded_views_preview</key>
+    <string>YES</string>
+
+</dict>
+</plist>
